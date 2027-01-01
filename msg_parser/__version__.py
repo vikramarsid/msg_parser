@@ -2,7 +2,7 @@
 
 __author__ = "Vikram Arsid"
 __email__ = "vikramarsid@gmail.com"
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 __title__ = "msg_parser"
 __description__ = "Read, parse, and convert Microsoft Outlook MSG email files."

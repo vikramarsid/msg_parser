@@ -2,6 +2,13 @@
 
 All notable changes to `msg_parser` are documented in this file.
 
+## 2.0.1 (2027-01-01)
+
+- Raised the development and documentation dependency floor to `docutils>=0.23.1` for the security update.
+- Updated the documentation toolchain; building docs now requires Python 3.13+ to use the secure Docutils release.
+- Fixed the Sphinx configuration so it reads the package version correctly during documentation builds.
+- Restructured the README and refreshed project badges.
+
 ## 2.0.0 (2026-12-31)
 
 ### Highlights

@@ -51,6 +51,7 @@ dev = [
     "build>=1.2.2",
     "compressed-rtf>=1.0.7",
     "coverage>=7.6.0",
+    "docutils>=0.23.1",
     "mypy>=1.15.0",
     "pytest>=8.3.0",
     "pytest-cov>=6.0.0",
@@ -58,8 +59,9 @@ dev = [
     "twine>=6.0.0",
 ]
 docs = [
-    "myst-parser>=4.0.0",
-    "sphinx>=8.0.0",
+    "docutils>=0.23.1; python_version >= '3.13'",
+    "myst-parser>=5.2.1; python_version >= '3.13'",
+    "sphinx>=9.2.0; python_version >= '3.13'",
 ]
 
 [dependency-groups]
@@ -67,6 +69,7 @@ dev = [
     "build>=1.2.2",
     "compressed-rtf>=1.0.7",
     "coverage>=7.6.0",
+    "docutils>=0.23.1",
     "mypy>=1.15.0",
     "pytest>=8.3.0",
     "pytest-cov>=6.0.0",
@@ -74,8 +77,9 @@ dev = [
     "twine>=6.0.0",
 ]
 docs = [
-    "myst-parser>=4.0.0",
-    "sphinx>=8.0.0",
+    "docutils>=0.23.1; python_version >= '3.13'",
+    "myst-parser>=5.2.1; python_version >= '3.13'",
+    "sphinx>=9.2.0; python_version >= '3.13'",
 ]
 
 [project.scripts]
