@@ -85,7 +85,7 @@ msg_parser = "msg_parser.cli:main"
 Homepage = "https://github.com/vikramarsid/msg_parser"
 Repository = "https://github.com/vikramarsid/msg_parser"
 Documentation = "https://msg-parser.readthedocs.io"
-Changelog = "https://github.com/vikramarsid/msg_parser/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/vikramarsid/msg_parser/blob/main/CHANGELOG.md"
 Issues = "https://github.com/vikramarsid/msg_parser/issues"
 
 [tool.setuptools.dynamic]

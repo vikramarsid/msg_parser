@@ -52,6 +52,6 @@ uv build
 ## Releasing (Maintainers)
 
 1. Bump `__version__` in `msg_parser/__version__.py` and update `CHANGELOG.md`.
-2. Run `uv build` and verify the built wheel and sdist under `dist/`.
-3. Commit, tag (`git tag vX.Y.Z`), and push tags.
-4. Publish with `uv run twine upload dist/*` (or GitHub Actions Trusted Publishing).
+2. Configure PyPI Trusted Publishing for `vikramarsid/msg_parser`, workflow `.github/workflows/publish.yml`, and GitHub environment `pypi`. Configure required reviewers on that environment.
+3. Create and push a version tag, then publish a GitHub Release for that tag.
+4. The release workflow builds and validates distributions, then publishes them to PyPI using short-lived OIDC credentials.
