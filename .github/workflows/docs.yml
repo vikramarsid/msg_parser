@@ -1,0 +1,31 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Install documentation dependencies
+        run: uv sync --locked --python 3.13 --group docs
+
+      - name: Build documentation
+        run: uv run --locked --python 3.13 --group docs sphinx-build -W -b html docs docs/_build/html

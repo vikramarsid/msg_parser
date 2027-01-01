@@ -3,7 +3,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/msg_parser)](https://pypi.org/project/msg_parser/)
 [![Python versions](https://img.shields.io/pypi/pyversions/msg_parser)](https://pypi.org/project/msg_parser/)
 [![CI](https://github.com/vikramarsid/msg_parser/actions/workflows/pythonpackage.yml/badge.svg?branch=main)](https://github.com/vikramarsid/msg_parser/actions/workflows/pythonpackage.yml)
-[![Documentation](https://readthedocs.org/projects/msg-parser/badge/?version=latest)](https://msg-parser.readthedocs.io/)
+[![Documentation](https://github.com/vikramarsid/msg_parser/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/vikramarsid/msg_parser/actions/workflows/docs.yml)
 [![Typing: typed](https://img.shields.io/badge/typing-PEP_561-blue)](https://peps.python.org/pep-0561/)
 [![License: BSD-3-Clause](https://img.shields.io/github/license/vikramarsid/msg_parser)](https://github.com/vikramarsid/msg_parser/blob/main/LICENSE)
 
