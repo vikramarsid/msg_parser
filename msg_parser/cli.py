@@ -1,78 +1,126 @@
-# -*- coding: utf-8 -*-
-
 """Console script for msg_parser."""
-import os.path
+
+from __future__ import annotations
+
+import os
 import sys
-from argparse import Action
-from argparse import ArgumentParser
-from argparse import ArgumentTypeError
-from argparse import FileType
-from pprint import pprint
+from argparse import ArgumentParser, ArgumentTypeError, Namespace
+from collections.abc import Sequence
+from pathlib import Path
 
-from msg_parser import MsOxMessage
+from msg_parser import MsOxMessage, __version__
 
 
-class FullPaths(Action):
-    """Expand user- and relative-paths"""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        setattr(namespace, self.dest, os.path.abspath(os.path.expanduser(values)))
-
-
-def is_dir(dir_name):
-    """Checks if a path is an actual directory"""
-    if not os.path.isdir(dir_name):
-        msg = "{0} is not a directory".format(dir_name)
-        raise ArgumentTypeError(msg)
-    else:
-        return dir_name
+def _existing_file(file_path: str) -> str:
+    """Validate that the given path exists and is a regular file."""
+    expanded = os.path.abspath(os.path.expanduser(file_path))
+    if not os.path.isfile(expanded):
+        raise ArgumentTypeError(f"{file_path} is not a readable file")
+    return expanded
 
 
-def create_parser(args):
-    parser = ArgumentParser(description="Microsoft Message Parser")
+def _eml_output_path(output_path: str) -> str:
+    """Validate an output directory or target ``.eml`` file path."""
+    expanded = os.path.abspath(os.path.expanduser(output_path))
+    path = Path(expanded)
+    if path.is_dir():
+        return expanded
+    if path.suffix.lower() == ".eml" and path.parent.is_dir():
+        return expanded
+    raise ArgumentTypeError(f"{output_path} must be an existing directory or a .eml file path in an existing directory")
+
+
+def create_parser(args: Sequence[str] | None = None) -> Namespace:
+    """Build the CLI argument parser and parse ``args``."""
+    parser = ArgumentParser(
+        prog="msg_parser",
+        description="Read, parse, and convert Microsoft Outlook MSG email files.",
+    )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+    )
     parser.add_argument(
         "-i",
         "--input",
         dest="input_file",
         required=True,
-        help="msg file path",
+        help="path to the .msg file",
         metavar="FILE",
-        type=FileType(),
+        type=_existing_file,
     )
     parser.add_argument(
         "-j",
         "--json",
-        help="output parsed msg as json to console",
+        help="output parsed MSG as JSON to stdout",
         dest="json_output",
+        action="store_true",
+    )
+    parser.add_argument(
+        "--compact",
+        help="emit single-line compact JSON output",
+        dest="compact",
+        action="store_true",
+    )
+    parser.add_argument(
+        "--include-attachments",
+        help="include base64-encoded attachment bytes in JSON output",
+        dest="include_attachments",
         action="store_true",
     )
     parser.add_argument(
         "-e",
         "--eml",
-        help="provide email file path to save as eml file.",
+        help="output directory or .eml file path to save the converted email",
         dest="eml_file",
-        action=FullPaths,
-        type=is_dir,
+        metavar="PATH",
+        type=_eml_output_path,
+    )
+    parser.add_argument(
+        "-a",
+        "--attachments",
+        help="directory to extract binary file attachments into",
+        dest="attachments_dir",
+        metavar="DIR",
     )
     return parser.parse_args(args)
 
 
-def main():
-    args = create_parser(sys.argv[1:])
+def main(argv: Sequence[str] | None = None) -> int:
+    """Entry point for the ``msg_parser`` console script."""
+    args = create_parser(argv)
 
-    input_file = args.input_file
+    try:
+        ms_msg = MsOxMessage(args.input_file)
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
-    json_output = args.json_output
+    did_action = False
 
-    if json_output:
-        ms_msg = MsOxMessage(input_file)
-        pprint(ms_msg.get_message_as_json())
+    if args.json_output or (not args.eml_file and not args.attachments_dir):
+        indent = None if args.compact else 2
+        print(
+            ms_msg.get_message_as_json(
+                include_attachment_data=args.include_attachments,
+                indent=indent,
+            )
+        )
+        did_action = True
 
-    eml_file = args.eml_file
+    if args.eml_file:
+        saved_path = ms_msg.save_email_file(args.eml_file)
+        print(saved_path)
+        did_action = True
 
-    if eml_file:
-        ms_msg = MsOxMessage(input_file)
-        ms_msg.save_email_file(eml_file)
+    if args.attachments_dir:
+        for saved in ms_msg.save_attachments(args.attachments_dir):
+            print(saved)
+        did_action = True
+
+    return 0 if did_action else 1
 
 
 if __name__ == "__main__":

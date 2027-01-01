@@ -1,0 +1,136 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel>=0.45.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msg_parser"
+dynamic = ["version"]
+description = "Read, parse, and convert Microsoft Outlook MSG email files."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Vikram Arsid", email = "vikramarsid@gmail.com" }]
+requires-python = ">=3.10"
+keywords = [
+    "msg",
+    "outlook",
+    "email",
+    "eml",
+    "ole",
+    "mapi",
+    "ms-oxmsg",
+    "parser",
+    "attachments",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Communications :: Email",
+    "Topic :: Communications :: Email :: Mail Transport Agents",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "olefile>=0.47",
+]
+
+[project.optional-dependencies]
+rtf = [
+    "compressed-rtf>=1.0.7",
+]
+dev = [
+    "build>=1.2.2",
+    "compressed-rtf>=1.0.7",
+    "coverage>=7.6.0",
+    "mypy>=1.15.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+    "twine>=6.0.0",
+]
+docs = [
+    "myst-parser>=4.0.0",
+    "sphinx>=8.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "build>=1.2.2",
+    "compressed-rtf>=1.0.7",
+    "coverage>=7.6.0",
+    "mypy>=1.15.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+    "twine>=6.0.0",
+]
+docs = [
+    "myst-parser>=4.0.0",
+    "sphinx>=8.0.0",
+]
+
+[project.scripts]
+msg_parser = "msg_parser.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/vikramarsid/msg_parser"
+Repository = "https://github.com/vikramarsid/msg_parser"
+Documentation = "https://msg-parser.readthedocs.io"
+Changelog = "https://github.com/vikramarsid/msg_parser/blob/master/CHANGELOG.md"
+Issues = "https://github.com/vikramarsid/msg_parser/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "msg_parser.__version__.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["msg_parser*"]
+
+[tool.setuptools.package-data]
+msg_parser = ["py.typed"]
+"msg_parser.properties" = ["*.json", "*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.coverage.run]
+source = ["msg_parser"]
+omit = ["msg_parser/properties/ms_props_generator.py"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [
+    ".git",
+    "__pycache__",
+    "docs",
+    "msg_parser/properties/ms_props_id_map.py",
+    "msg_parser/properties/ms_props_date_type_map.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["E501", "UP007", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"examples/*" = ["S"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+exclude = ["docs/", "msg_parser/properties/ms_props_generator.py"]

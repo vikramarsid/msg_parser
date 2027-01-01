@@ -1,39 +1,18 @@
-.PHONY: clean clean-test clean-pyc clean-build docs help
+.PHONY: clean clean-test clean-pyc clean-build sync lint format typecheck test test-all coverage examples docs dist build install uninstall release help
 .DEFAULT_GOAL := help
 
-define BROWSER_PYSCRIPT
-import os, webbrowser, sys
+UV ?= uv
 
-try:
-	from urllib import pathname2url
-except:
-	from urllib.request import pathname2url
+help: ## show available targets
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "%-20s %s\n", $$1, $$2}'
 
-webbrowser.open("file://" + pathname2url(os.path.abspath(sys.argv[1])))
-endef
-export BROWSER_PYSCRIPT
-
-define PRINT_HELP_PYSCRIPT
-import re, sys
-
-for line in sys.stdin:
-	match = re.match(r'^([a-zA-Z_-]+):.*?## (.*)$$', line)
-	if match:
-		target, help = match.groups()
-		print("%-20s %s" % (target, help))
-endef
-export PRINT_HELP_PYSCRIPT
-
-BROWSER := python -c "$$BROWSER_PYSCRIPT"
-
-help:
-	@python -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
+sync: ## install package and dev dependencies with uv
+	$(UV) sync --group dev
 
 clean: clean-build clean-pyc clean-test ## remove all build, test, coverage and Python artifacts
 
 clean-build: ## remove build artifacts
-	@rm -fr build/
-	@rm -fr .eggs/
+	@rm -fr build/ dist/ .eggs/
 	@find . -name '*.egg-info' -exec rm -fr {} +
 	@find . -name '*.egg' -exec rm -f {} +
 
@@ -44,63 +23,47 @@ clean-pyc: ## remove Python file artifacts
 	@find . -name '__pycache__' -exec rm -fr {} +
 
 clean-test: ## remove test and coverage artifacts
-	@rm -fr .tox/
-	@rm -f .coverage
-	@rm -fr htmlcov/
-	@rm -fr .pytest_cache
+	@rm -fr .tox/ .coverage .coverage.* htmlcov/ .pytest_cache .ruff_cache .mypy_cache
 	@rm -fr tests/files/*.eml
 
-lint: ## check style with flake8
-	flake8 msg_parser tests
+lint: ## check style and security rules with ruff
+	$(UV) run ruff check msg_parser tests examples
 
-test: ## run tests quickly with the default Python
-	py.test
+format: ## format code with ruff
+	$(UV) run ruff check --fix msg_parser tests examples
+	$(UV) run ruff format msg_parser tests examples
 
-test-all: ## run tests on every Python version with tox
-	tox
+typecheck: ## run static type checking with mypy
+	$(UV) run mypy msg_parser
 
-coverage: ## check code coverage quickly with the default Python
-	coverage run --source msg_parser -m pytest
-	coverage report -m
-	coverage html
-	$(BROWSER) htmlcov/index.html
+test: ## run tests with pytest
+	$(UV) run pytest
 
-docs: ## generate Sphinx HTML documentation, including API docs
-	rm -f docs/msg_parser.rst
-	rm -f docs/modules.rst
-	sphinx-apidoc -o docs/ msg_parser
-	$(MAKE) -C docs clean
-	$(MAKE) -C docs html
-	$(BROWSER) docs/_build/html/index.html
+test-all: ## run tests across Python versions with tox
+	$(UV) run tox
 
-servedocs: docs ## compile the docs watching for changes
-	watchmedo shell-command -p '*.rst' -c '$(MAKE) -C docs html' -R -D .
+coverage: ## run tests with coverage report
+	$(UV) run pytest --cov=msg_parser --cov-report=term-missing --cov-report=html
 
-release: dist ## package and upload a release
-	twine upload dist/*
+examples: ## run runnable example scripts
+	$(UV) run python examples/01_basic_parsing.py
+	$(UV) run python examples/04_export_json.py
+	$(UV) run python examples/05_nested_messages.py
 
-dist: clean ## builds source and wheel package
-	python setup.py sdist
-	python setup.py bdist_wheel
+docs: ## generate Sphinx HTML documentation
+	$(UV) run sphinx-build -b html docs docs/_build/html
+
+dist: build ## alias for build
+
+build: clean ## build source and wheel distributions with uv
+	$(UV) build
 	ls -l dist
 
-install: clean ## install the package to the active Python's site-packages
-	python setup.py install
+release: build ## upload built distributions to PyPI
+	$(UV) run twine upload dist/*
 
-uninstall: clean ## install the package to the active Python's site-packages
-	pip uninstall msg-parser -y
+install: ## install package in editable mode with pip
+	pip install -e ".[dev]"
 
-tidy: clean ## Run all formatting changes
-	isort -rc --atomic msg_parser
-	autoflake --in-place --remove-all-unused-imports --ignore-init-module-imports -r msg_parser
-	flake8
-	black -t py37 --verbose msg_parser
-
-bumpversion_patch: clean ## bump patch version
-	@bumpversion patch --allow-dirty
-
-bumpversion_minor: clean ## bump minor version
-	@bumpversion minor --allow-dirty
-
-bumpversion_major: clean ## bump major version
-	@bumpversion major --allow-dirty
+uninstall: ## uninstall msg_parser
+	pip uninstall msg_parser -y

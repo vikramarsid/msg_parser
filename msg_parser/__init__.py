@@ -1,5 +1,6 @@
-# -*- coding: utf-8 -*-
-
 """Top-level package for msg_parser."""
 
-from .msg_parser import MsOxMessage
+from .__version__ import __version__
+from .msg_parser import Attachment, Message, MsOxMessage, Recipient
+
+__all__ = ["Attachment", "Message", "MsOxMessage", "Recipient", "__version__"]
